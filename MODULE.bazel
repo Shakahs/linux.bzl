@@ -19,37 +19,22 @@ bazel_dep(name = "rules_bison", version = "0.4.bcr.1")
 bazel_dep(name = "rules_flex", version = "0.4.1")
 bazel_dep(name = "rules_go", version = "0.62.0")
 bazel_dep(name = "rules_perl", version = "0.5.0")
-bazel_dep(name = "rules_rs", version = "0.1.0")
+bazel_dep(name = "rules_rust", version = "0.75.0")
+bazel_dep(name = "rules_rust_bindgen", version = "0.75.0")
 bazel_dep(name = "zstd", version = "1.5.7.bcr.1")
 
 bazel_dep(name = "tar.bzl", version = "0.9.0", dev_dependency = True)
 
-rules_rust = use_extension("@rules_rs//rs:rules_rust.bzl", "rules_rust")
-use_repo(rules_rust, "rules_rust")
-
-dev_rust_toolchains = use_extension(
-    "@rules_rs//rs/toolchains:module_extension.bzl",
-    "toolchains",
-    dev_dependency = True,
-)
-dev_rust_toolchains.toolchain(
-    name = "default_rust_toolchains",
-    version = "1.97.0",
-)
-use_repo(
-    dev_rust_toolchains,
-    "default_rust_toolchains",
-)
-
-bindgen_toolchains = use_extension("@rules_rs//rs:rules_rust_bindgen.bzl", "rules_rust_bindgen", dev_dependency = True)
-use_repo(bindgen_toolchains, "rules_rust_bindgen")
+dev_rust_toolchains = use_extension("@rules_rust//rust:extensions.bzl", "rust", dev_dependency = True)
+dev_rust_toolchains.toolchain(versions = ["1.97.0"])
+use_repo(dev_rust_toolchains, "rust_toolchains")
 
 tar_toolchains = use_extension("@tar.bzl//tar:extensions.bzl", "toolchains", dev_dependency = True)
 use_repo(tar_toolchains, "bsd_tar_toolchains")
 
 register_toolchains(
-    "@default_rust_toolchains//...",
-    "@rules_rust_bindgen//:all",
+    "@rust_toolchains//:all",
+    "@rules_rust_bindgen//:default_bindgen_toolchain",
     "@bsd_tar_toolchains//:all",
     "@llvm//toolchain:all",
     dev_dependency = True,

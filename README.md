@@ -189,29 +189,24 @@ are fixed to reproducible values.
 out-of-tree Rust-for-Linux loadable module. It is a normal BUILD rule loaded
 from the same root entry point.
 
-Rust-enabled kernels use the standard rules_rs/rules_rust toolchain registered
-by the consumer. `linux.bzl` does not select or register a production Rust
+Rust-enabled kernels use the standard rules_rust toolchain registered by the
+consumer. `linux.bzl` does not select or register a production Rust
 toolchain, and C-only kernels do not require one:
 
 ```starlark
 # MODULE.bazel
-bazel_dep(name = "rules_rs", version = "0.0.98")
+bazel_dep(name = "rules_rust", version = "0.75.0")
 
-rust_toolchains = use_extension(
-    "@rules_rs//rs/toolchains:module_extension.bzl",
-    "toolchains",
-)
-rust_toolchains.toolchain(
-    version = "1.97.0",
-)
-use_repo(rust_toolchains, "default_rust_toolchains")
+rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
+rust.toolchain(versions = ["1.97.0"])
+use_repo(rust, "rust_toolchains")
 
-register_toolchains("@default_rust_toolchains//:all")
+register_toolchains("@rust_toolchains//:all")
 ```
 
 The maintained kernels require at least Rust 1.78.0. A consumer may register
 any supported newer stable toolchain or a pinned nightly such as
-`version = "nightly/2026-06-24"`. The same rules_rs repository also registers
+`versions = ["nightly/2026-06-24"]`. The same rules_rust repository also registers
 the Rust-analyzer toolchain that exposes the matching `rustc_srcs`; omitting
 `rust_analyzer_version` keeps those sources on the compiler version.
 `linux.bzl` resolves both standard toolchain types, probes the selected rustc

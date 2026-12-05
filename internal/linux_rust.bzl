@@ -18,7 +18,7 @@ load(":providers.bzl", "LinuxRustSdkInfo")
 visibility("//...")
 
 _RUST_TOOLCHAIN_TYPE = Label("@rules_rust//rust:toolchain_type")
-_BINDGEN_TOOLCHAIN_TYPE = Label("@rules_rs//rs:bindgen_toolchain_type")
+_BINDGEN_TOOLCHAIN_TYPE = Label("@rules_rust_bindgen//:toolchain_type")
 _RUST_PROFILE_SCHEMA = "linux-rust-profile-v2"
 _RUSTC_SOURCE_PREFIX_CLOSURE = {
     # core imports these sibling trees with #[path] across supported releases.
@@ -338,7 +338,7 @@ def _rustc_sources(ctx):
         fail(
             (
                 "%s selected a rules_rust rust-analyzer toolchain without rustc_srcs; " +
-                "register a rules_rs toolchain with the matching rust-src component"
+                "register a rules_rust toolchain with the matching rust-src component"
             ) % ctx.label,
         )
     rustc_srcs = source_toolchain.rustc_srcs[DefaultInfo].files.to_list()
